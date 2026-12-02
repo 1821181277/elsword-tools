@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b111a'/%3E%3Cpath d='M16 5l9 8-9 14L7 13z' fill='%2346d5ef' opacity='.9'/%3E%3C/svg%3E" />
+  <title>挫冰机 · 期望与盈亏计算器</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
+    body, h1, h2, h3, p, pre { margin: 0; }
+    button, input, select { font: inherit; color: inherit; background: transparent; }
+    table { border-collapse: collapse; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .col-span-4 { grid-column: span 4 / span 4; }
+    .col-span-6 { grid-column: span 6 / span 6; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.25rem; }
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+    .divide-\[var\(--card-border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--card-border); }
+    .m-0 { margin: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .p-0 { padding: 0; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-7 { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pl-2 { padding-left: 0.5rem; }
+    .pr-2 { padding-right: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-6 { width: 1.5rem; }
+    .w-8 { width: 2rem; }
+    .w-10 { width: 2.5rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-20 { width: 5rem; }
+    .w-24 { width: 6rem; }
+    .w-28 { width: 7rem; }
+    .w-32 { width: 8rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[180px\] { min-width: 180px; }
+    .min-w-\[500px\] { min-width: 500px; }
+    .min-w-\[530px\] { min-width: 530px; }
+    .min-w-\[700px\] { min-width: 700px; }
+    .max-w-\[240px\] { max-width: 240px; }
+    .max-w-\[1240px\] { max-width: 1240px; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-4 { height: 1rem; }
+    .h-6 { height: 1.5rem; }
+    .h-full { height: 100%; }
+    .max-h-72 { max-height: 18rem; }
+    .max-h-80 { max-height: 20rem; }
+    .fixed { position: fixed; }
+    .bottom-4 { bottom: 1rem; }
+    .right-4 { right: 1rem; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .whitespace-pre-wrap { white-space: pre-wrap; }
+    .break-words { overflow-wrap: break-word; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-collapse { border-collapse: collapse; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--background\)\]\/60 { background-color: rgba(8, 12, 19, 0.6); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--code-foreground\)\] { color: var(--code-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .text-\[\#7d879b\] { color: #7d879b; }
+    .text-\[\#96a0b5\] { color: #96a0b5; }
+    .text-\[\#e9edf6\] { color: #e9edf6; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .align-middle { vertical-align: middle; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .select-none { user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .pointer-events-none { pointer-events: none; }
+    .opacity-0 { opacity: 0; }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,.45), 0 4px 6px -4px rgba(0,0,0,.45); }
+    .transition { transition: all 150ms cubic-bezier(.4,0,.2,1); }
+    .transition-all { transition: all 150ms cubic-bezier(.4,0,.2,1); }
+    .transition-opacity { transition: opacity 200ms cubic-bezier(.4,0,.2,1); }
+    .duration-200 { transition-duration: 200ms; }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+    .hover\:opacity-80:hover { opacity: 0.8; }
+    .hover\:opacity-85:hover { opacity: 0.85; }
+    .hover\:underline:hover { text-decoration: underline; }
+    .hover\:text-\[var\(--error\)\]:hover { color: var(--error); }
+    .hover\:bg-\[var\(--background\)\]:hover { background-color: var(--background); }
+    .hover\:bg-\[var\(--background\)\]\/50:hover { background-color: rgba(8, 12, 19, 0.5); }
+    .hover\:bg-white\/\[0\.02\]:hover { background-color: rgba(255, 255, 255, 0.02); }
+    @media (min-width: 640px) {
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .sm\:col-span-1 { grid-column: span 1 / span 1; }
+      .sm\:col-span-3 { grid-column: span 3 / span 3; }
+      .sm\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+
+    html { color-scheme: dark; }
+    .et-theme {
+      --background: #080c13;
+      --card: #10151f;
+      --border: rgba(255,255,255,.085);
+      --card-border: rgba(255,255,255,.065);
+      --foreground: #e9edf6;
+      --muted-foreground: #96a0b5;
+      --secondary: rgba(255,255,255,.035);
+      --secondary-foreground: #cbd5e6;
+      --primary: #46d5ef;
+      --primary-foreground: #06131a;
+      --code-foreground: #46d5ef;
+      --success: #39d98a;
+      --warning: #f0c46a;
+      --error: #ff9d9d;
+      --chart-1: #46d5ef;
+      --chart-2: #f0c46a;
+      --chart-3: #a78bfa;
+      --chart-4: #39d98a;
+      --chart-5: #f472b6;
+      --chart-6: #60a5fa;
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--foreground);
+      background:
+        radial-gradient(900px 620px at 8% -12%, rgba(70,213,239,.13), transparent 62%),
+        radial-gradient(760px 560px at 102% -4%, rgba(167,139,250,.10), transparent 58%),
+        radial-gradient(900px 700px at 60% 110%, rgba(240,196,106,.05), transparent 60%),
+        #070a10;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    @keyframes etRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass panel matching elsword-tools / nebcalc */
+    .et-theme section.rounded-lg,
+    .et-theme div.rounded-lg.bg-\[var\(--card\)\] {
+      background: linear-gradient(180deg, rgba(255,255,255,.042), rgba(255,255,255,.012)) !important;
+      border: 1px solid rgba(255,255,255,.08) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 24px 48px -28px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.055);
+      animation: etRise .45s ease both;
+    }
+
+    /* Recessed inputs & selects */
+    .et-theme input[type="number"],
+    .et-theme input[type="text"],
+    .et-theme select {
+      background: #080c13 !important;
+      border: 1px solid rgba(255,255,255,.085) !important;
+      border-radius: 10px !important;
+      color: #e9edf6 !important;
+      transition: border-color .16s, box-shadow .16s;
+    }
+    .et-theme input[type="number"]:focus,
+    .et-theme input[type="text"]:focus,
+    .et-theme select:focus {
+      border-color: rgba(70,213,239,.6) !important;
+      box-shadow: 0 0 0 3px rgba(70,213,239,.13) !important;
+      outline: none !important;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    /* Hero gold gradient accent */
+    .et-gold {
+      background: linear-gradient(92deg, #ffe6b0, #f0b95c 58%, #dc9b36);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+
+    /* Masthead brand emblem */
+    .et-emblem {
+      width: 48px; height: 48px; flex: 0 0 auto; border-radius: 14px;
+      border: 1px solid rgba(70,213,239,.38); background: #0a1019;
+      box-shadow: 0 0 0 4px rgba(70,213,239,.06), 0 14px 34px rgba(0,0,0,.5);
+      display: grid; place-items: center;
+    }
+    .et-eyebrow {
+      font-size: 10.5px; letter-spacing: .24em; color: #46d5ef;
+      text-transform: uppercase; font-weight: 650;
+    }
+
+    /* Pill action buttons */
+    .et-pill {
+      font-size: 12px; color: #a2abbd; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.028);
+      padding: 7px 14px; border-radius: 999px;
+      transition: color .16s, border-color .16s, background .16s;
+      cursor: pointer;
+    }
+    .et-pill:hover {
+      color: #fff; border-color: rgba(70,213,239,.38); background: rgba(70,213,239,.09);
+    }
+    .et-pill-primary {
+      font-size: 12px; font-weight: 650; color: #d9f8ff; white-space: nowrap;
+      border: 1px solid rgba(70,213,239,.42);
+      background: linear-gradient(180deg, rgba(70,213,239,.24), rgba(70,213,239,.09));
+      padding: 7px 15px; border-radius: 999px;
+      box-shadow: 0 0 18px rgba(70,213,239,.12);
+      transition: all .16s;
+      cursor: pointer;
+    }
+    .et-pill-primary:hover {
+      color: #fff; border-color: rgba(70,213,239,.7);
+      background: linear-gradient(180deg, rgba(70,213,239,.34), rgba(70,213,239,.14));
+    }
+
+    /* Cyan tag badge */
+    .et-tag {
+      font-size: 11px; color: #46d5ef; background: rgba(70,213,239,.08);
+      border: 1px solid rgba(70,213,239,.20); padding: 2px 9px; border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Segmented controls & Main Tabs matching nebcalc .seg */
+    .et-seg-track {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+      background: #080c13; border: 1px solid rgba(255,255,255,.085); border-radius: 12px;
+    }
+    .et-seg-item {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      color: #96a0b5; background: transparent; border: none;
+      transition: background .15s, color .15s, box-shadow .15s;
+      cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .et-seg-item:hover {
+      color: #e6f7ff; background: rgba(255,255,255,.04);
+    }
+    .et-seg-item.active {
+      color: #d9f8ff;
+      background: linear-gradient(180deg, rgba(70,213,239,.24), rgba(70,213,239,.08));
+      box-shadow: inset 0 0 0 1px rgba(70,213,239,.42);
+    }
+
+    /* Preset chip */
+    .et-chip {
+      border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03);
+      color: #a2abbd; font-size: 11.5px; padding: 4px 10px; border-radius: 8px;
+      cursor: pointer; transition: all .15s;
+    }
+    .et-chip:hover {
+      color: #fff; border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.07);
+    }
+    .et-chip.active {
+      color: #161006; background: #f0c46a; border-color: #f0c46a; font-weight: 700;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      .no-print { display: none !important; }
+      body.et-theme { background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+<body class="et-theme antialiased m-0 p-0">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-7 space-y-5">
+
+    <!-- Masthead (elsword-tools style) -->
+    <header class="flex flex-wrap items-start justify-between gap-4 pb-2">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="et-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4l10 9-10 15L6 13z" fill="#46d5ef" fill-opacity="0.22" stroke="#46d5ef" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M16 4v24M6 13h20" stroke="#46d5ef" stroke-opacity="0.55" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="et-eyebrow">Elsword · Ice Burner</span>
+            <span id="cacheStatus" class="et-tag">自动缓存</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#e9edf6] leading-tight">
+            挫冰机 · 期望成本与盈亏计算器
+          </h1>
+          <p class="text-xs text-[#96a0b5] leading-relaxed">
+            预置「真我假面 (Veritas Persona)」官方概率与参考价，修改后的价格与概率自动保存在本地浏览器缓存中。
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 pt-1 no-print">
+        <a href="../" class="et-pill" style="text-decoration:none;display:inline-flex;align-items:center;">← 小工具集合</a>
+        <button id="btnReset" type="button" class="et-pill">
+          初始化（清除缓存）
+        </button>
+        <button id="btnCopyReport" type="button" class="et-pill-primary">
+          复制分析报告
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel Switcher Tabs (nebcalc .seg style) -->
+    <nav class="flex items-center justify-between flex-wrap gap-2 no-print">
+      <div class="et-seg-track">
+        <button type="button" data-main-tab="calc" class="main-tab-btn et-seg-item active">
+          期望与策略模拟
+        </button>
+        <button type="button" data-main-tab="ledger" class="main-tab-btn et-seg-item">
+          实测记账与盈亏核算
+        </button>
+      </div>
+      <span class="text-xs text-[#7d879b]">纯前端计算 · 数据仅存本地浏览器</span>
+    </nav>
+
+    <!-- TAB 1: EV & Strategy Calculator -->
+    <div id="panelCalc" class="space-y-5">
+
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">单抽期望价值（税后）</div>
+        <div id="kpiSingleEv" class="text-xl font-bold tabular-nums text-[var(--foreground)]">--</div>
+        <div id="kpiSingleEvSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+      </div>
+      <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">保底冰机总期望（含保底）</div>
+        <div id="kpiPityIbEv" class="text-xl font-bold tabular-nums text-[var(--foreground)]">--</div>
+        <div id="kpiPityBonusSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+      </div>
+      <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">吃 1 次保底净成本（卖不保底）</div>
+        <div id="kpiPityNetCost" class="text-2xl font-bold tabular-nums et-gold">--</div>
+        <div id="kpiPityGrossSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+      </div>
+      <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">当前最优策略</div>
+        <div id="kpiBestStrat" class="text-base font-bold text-[var(--success)] leading-snug">--</div>
+        <div id="kpiBestStratSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Inputs (7 cols) -->
+      <div class="lg:col-span-7 space-y-5 min-w-0">
+
+        <!-- Card 1: Pack & Pity Settings -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">1. 礼包、市价与保底参数</h2>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-[var(--muted-foreground)]">交易税快捷：</span>
+              <button type="button" data-tax="0" class="tax-preset px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">0%</button>
+              <button type="button" data-tax="5" class="tax-preset px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">5%</button>
+              <button type="button" data-tax="10" class="tax-preset px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">10%</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">礼包售价 (元)</span>
+              <input id="packPrice" type="number" step="1" min="0" value="138"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">礼包内保底冰机 (个)</span>
+              <input id="packPityCount" type="number" step="1" min="1" value="20"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">礼包内不保底冰机 (个)</span>
+              <input id="packNonPityCount" type="number" step="1" min="0" value="10"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">不保底冰机市价 (元/个)</span>
+              <input id="nonPityPrice" type="number" step="0.1" min="0" value="4"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">保底冰机市价 (元/个, 可选)</span>
+              <input id="pityMarketPrice" type="number" step="0.1" min="0" value="5.5"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">出货交易税/折损 (%)</span>
+              <input id="taxRate" type="number" step="0.5" min="0" max="50" value="0"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">吃满保底均需抽数</span>
+              <input id="pityPulls" type="number" step="0.1" min="1" value="352.93"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">杂物均价补贴 (元/抽)</span>
+              <input id="junkEv" type="number" step="0.05" min="0" value="0"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">保底自选兑换目标</span>
+              <select id="pityTarget"
+                class="w-full px-2 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">
+              </select>
+            </label>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-2 pt-1">
+            <span>注：韩服官方公示 S/A/B/C 点数均值约 <code class="text-[var(--code-foreground)]">0.28334%/抽</code>（≈ 352.93 抽满 100%）。</span>
+            <span id="packUnitCostInfo" class="tabular-nums font-medium text-[var(--foreground)]">--</span>
+          </div>
+        </section>
+
+        <!-- Card 2: Items Table -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">2. 部件概率与市场价明细</h2>
+              <span id="totalProbBadge" class="px-2 py-0.5 text-xs rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums">--</span>
+            </div>
+            <button id="btnAddItem" type="button"
+              class="px-2.5 py-1 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer no-print">
+              + 新增部件
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[530px]">
+              <thead>
+                <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)] text-left">
+                  <th class="py-2 pr-2 font-medium w-10 text-center" title="勾选计入套10总价">套10</th>
+                  <th class="py-2 pr-2 font-medium">部件名称</th>
+                  <th class="py-2 px-2 font-medium w-24">概率 (%)</th>
+                  <th class="py-2 px-2 font-medium w-24">市场价 (元)</th>
+                  <th class="py-2 px-2 font-medium text-right w-24">单抽期望</th>
+                  <th class="py-2 pl-2 font-medium text-right w-16">占比</th>
+                  <th class="py-2 pl-2 w-8 no-print"></th>
+                </tr>
+              </thead>
+              <tbody id="itemsTbody" class="divide-y divide-[var(--card-border)]">
+              </tbody>
+              <tfoot>
+                <tr class="border-t border-[var(--border)] font-semibold text-[var(--foreground)]">
+                  <td id="footSetCount" class="py-2.5 pr-2 text-center tabular-nums text-[var(--primary)]">10件</td>
+                  <td class="py-2.5 pr-2">合计（税前 / 税后）</td>
+                  <td id="footProb" class="py-2.5 px-2 tabular-nums">--</td>
+                  <td id="footSetPrice" class="py-2.5 px-2 tabular-nums text-[var(--primary)]">--</td>
+                  <td id="footEv" class="py-2.5 px-2 text-right tabular-nums">--</td>
+                  <td class="py-2.5 pl-2 text-right tabular-nums">100%</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Set 10 Total Price Summary -->
+          <div class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-[var(--foreground)]">套 10 总计价格速算</span>
+                <span id="set10CountTag" class="px-1.5 py-0.5 text-[11px] rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums">已选 10 件</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs no-print">
+                <button id="btnSet10Origin" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">原发型套10</button>
+                <button id="btnSet10Alt" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">特异发型套10</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+              <div class="rounded bg-[var(--card)] border border-[var(--card-border)] px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">套 10 总计</div>
+                <div id="set10Total" class="text-base font-bold text-[var(--primary)] mt-0.5">--</div>
+              </div>
+              <div class="rounded bg-[var(--card)] border border-[var(--card-border)] px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">左五小计（防具+发型）</div>
+                <div id="set10Left" class="text-sm font-semibold text-[var(--foreground)] mt-0.5">--</div>
+              </div>
+              <div class="rounded bg-[var(--card)] border border-[var(--card-border)] px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">右五小计（武器+饰品）</div>
+                <div id="set10Right" class="text-sm font-semibold text-[var(--foreground)] mt-0.5">--</div>
+              </div>
+              <div class="rounded bg-[var(--card)] border border-[var(--card-border)] px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">全部部件总计（含双发型）</div>
+                <div id="setAllTotal" class="text-sm font-semibold text-[var(--foreground)] mt-0.5">--</div>
+              </div>
+            </div>
+            <div id="set10CompareNote" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+          </div>
+        </section>
+
+        <!-- Card 2.5: Value Distribution (Per Pack / Per Pity) -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">3. 价值分布模拟（单个礼包 / 每次保底）</h2>
+              <span class="px-2 py-0.5 text-[11px] rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums">5,000 次蒙特卡洛</span>
+            </div>
+            <button id="btnResim" type="button"
+              class="px-2.5 py-1 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer no-print">
+              重新随机采样
+            </button>
+          </div>
+
+          <!-- Controls Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[var(--muted-foreground)]">范围</span>
+                <div class="et-seg-track">
+                  <button type="button" data-dist-scope="pack" class="dist-scope-btn et-seg-item">
+                    单个礼包 (1组)
+                  </button>
+                  <button type="button" data-dist-scope="pity" class="dist-scope-btn et-seg-item">
+                    吃满 1 次保底
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[var(--muted-foreground)]">策略</span>
+                <div class="et-seg-track">
+                  <button type="button" data-dist-strat="A" class="dist-strat-btn et-seg-item">
+                    策略 A (全自搓)
+                  </button>
+                  <button type="button" data-dist-strat="B" class="dist-strat-btn et-seg-item">
+                    策略 B (卖不保底)
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label id="packPityToggleWrap" class="flex items-center gap-1.5 text-[var(--muted-foreground)] cursor-pointer select-none">
+              <input id="chkPackIncludePity" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+              <span>单组计入保底进度折现</span>
+            </label>
+          </div>
+
+          <!-- Quantile KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs tabular-nums">
+            <div class="rounded bg-[var(--background)] border border-[var(--card-border)] px-2.5 py-2">
+              <div class="text-[var(--muted-foreground)]">回本/盈利概率</div>
+              <div id="distWinRate" class="text-base font-bold text-[var(--primary)] mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-[var(--background)] border border-[var(--card-border)] px-2.5 py-2">
+              <div class="text-[var(--muted-foreground)]">P10 非酋线</div>
+              <div id="distP10" class="text-sm font-semibold mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-[var(--background)] border border-[var(--card-border)] px-2.5 py-2">
+              <div class="text-[var(--muted-foreground)]">P50 中位数</div>
+              <div id="distP50" class="text-sm font-semibold mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-[var(--background)] border border-[var(--card-border)] px-2.5 py-2">
+              <div class="text-[var(--muted-foreground)]">P90 欧皇线</div>
+              <div id="distP90" class="text-sm font-semibold mt-0.5">--</div>
+            </div>
+            <div class="rounded bg-[var(--background)] border border-[var(--card-border)] px-2.5 py-2 col-span-2 sm:col-span-1">
+              <div class="text-[var(--muted-foreground)]">模拟均值 ± 标准差</div>
+              <div id="distMeanStd" class="text-sm font-semibold text-[var(--foreground)] mt-0.5">--</div>
+            </div>
+          </div>
+
+          <!-- Histogram -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span id="distChartTitle">净收益分布直方图（盈亏 = 总产出 - 投入成本）</span>
+              <span class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--error)"></span>亏损</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--success)"></span>盈利</span>
+              </span>
+            </div>
+            <div id="distHistogram" class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-1.5"></div>
+          </div>
+
+          <!-- Summary Note -->
+          <div id="distSummaryNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Strategy Report & Charts (5 cols) -->
+      <div class="lg:col-span-5 space-y-5 min-w-0">
+
+        <!-- Card 4: Strategy Comparison -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">4. 搓冰策略期望对比</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">自动扣除设定交易税</span>
+          </div>
+
+          <div id="strategyCards" class="space-y-2.5"></div>
+
+          <div id="breakEvenBox" class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 text-xs space-y-1.5 text-[var(--muted-foreground)]">
+          </div>
+        </section>
+
+        <!-- Card 5: EV Contribution Breakdown Bar Chart -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">5. 单抽期望价值来源占比</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">含保底附加值对比</span>
+          </div>
+          <div id="evBars" class="space-y-2"></div>
+        </section>
+
+        <!-- Card 6: Text Report Preview -->
+        <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">6. 自动生成的文字版报告</h2>
+            <button id="btnCopyReport2" type="button"
+              class="px-2.5 py-1 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer no-print">
+              复制全文
+            </button>
+          </div>
+          <pre id="reportPreview"
+            class="text-xs leading-relaxed whitespace-pre-wrap break-words p-3 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] font-mono max-h-80 overflow-y-auto"></pre>
+        </section>
+
+      </div>
+    </div>
+    </div><!-- /#panelCalc -->
+
+    <!-- TAB 2: Actual P&L Ledger Panel -->
+    <div id="panelLedger" class="space-y-5 hidden">
+
+      <!-- Ledger KPI Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">实际净投入成本</div>
+          <div id="ledgerKpiCost" class="text-xl font-bold tabular-nums text-[var(--foreground)]">--</div>
+          <div id="ledgerKpiCostSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">出货总价值（税后）</div>
+          <div id="ledgerKpiRev" class="text-xl font-bold tabular-nums text-[var(--foreground)]">--</div>
+          <div id="ledgerKpiRevSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">实际净盈亏 / 收益率</div>
+          <div id="ledgerKpiProfit" class="text-xl font-bold tabular-nums">--</div>
+          <div id="ledgerKpiRoi" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">欧非鉴定（对比同抽数期望）</div>
+          <div id="ledgerKpiLuck" class="text-base font-bold leading-snug">--</div>
+          <div id="ledgerKpiLuckSub" class="text-xs text-[var(--muted-foreground)] tabular-nums">--</div>
+        </div>
+      </section>
+
+      <!-- Ledger 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column (7 cols): Inputs -->
+        <div class="lg:col-span-7 space-y-5 min-w-0">
+
+          <!-- Ledger Card 1: IB Spend Input -->
+          <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">1. 投入冰机与成本录入</h2>
+              <div class="et-seg-track">
+                <button type="button" data-cost-mode="pack" class="ledger-mode-btn et-seg-item">
+                  按礼包/冰机数量算
+                </button>
+                <button type="button" data-cost-mode="direct" class="ledger-mode-btn et-seg-item">
+                  直接填总花费
+                </button>
+              </div>
+            </div>
+
+            <!-- Mode A: Pack & IB count -->
+            <div id="ledgerModePack" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">购买礼包组数 (组)</span>
+                <input id="ledgerPacks" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">卖掉的不保底冰机 (个)</span>
+                <input id="ledgerSoldNonPity" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">额外单买保底冰机 (个)</span>
+                <input id="ledgerExtraPity" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">额外单买不保底冰机 (个)</span>
+                <input id="ledgerExtraNonPity" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">额外杂物/现金回血 (元)</span>
+                <input id="ledgerExtraCash" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <div class="space-y-1 flex flex-col justify-end">
+                <button id="btnFillSellAllBonus" type="button"
+                  class="w-full px-2.5 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer">
+                  一键填满卖出不保底
+                </button>
+              </div>
+            </div>
+
+            <!-- Mode B: Direct spend -->
+            <div id="ledgerModeDirect" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs hidden">
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">实际净投入总金额 (元)</span>
+                <input id="ledgerDirectCost" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">实际开启总抽数 (个)</span>
+                <input id="ledgerDirectPulls" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+              <label class="space-y-1 block">
+                <span class="text-[var(--muted-foreground)]">额外杂物/现金回血 (元)</span>
+                <input id="ledgerDirectExtraCash" type="number" step="1" min="0" value="0"
+                  class="ledger-input w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              </label>
+            </div>
+
+            <div id="ledgerSpendSummary" class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)] flex flex-wrap justify-between gap-2 tabular-nums">
+              --
+            </div>
+          </section>
+
+          <!-- Ledger Card 2: Actual Drops Table -->
+          <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">2. 实际出货数量录入</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">（保底自选兑换的件数也直接计入对应部件）</span>
+              </div>
+              <button id="btnClearDrops" type="button"
+                class="px-2.5 py-1 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer no-print">
+                清空出货数量
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse min-w-[500px]">
+                <thead>
+                  <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)] text-left">
+                    <th class="py-2 pr-2 font-medium">部件名称</th>
+                    <th class="py-2 px-2 font-medium text-right w-20">参考单价</th>
+                    <th class="py-2 px-2 font-medium text-center w-32">出货数量</th>
+                    <th class="py-2 px-2 font-medium text-right w-24">理论期望件数</th>
+                    <th class="py-2 pl-2 font-medium text-right w-24">实出小计(税后)</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerDropsTbody" class="divide-y divide-[var(--card-border)]">
+                </tbody>
+                <tfoot>
+                  <tr class="border-t border-[var(--border)] font-semibold text-[var(--foreground)]">
+                    <td class="py-2.5 pr-2">合计</td>
+                    <td class="py-2.5 px-2 text-right text-[var(--muted-foreground)] font-normal">—</td>
+                    <td id="ledgerFootCount" class="py-2.5 px-2 text-center tabular-nums">0 件</td>
+                    <td id="ledgerFootExpCount" class="py-2.5 px-2 text-right tabular-nums text-[var(--muted-foreground)]">0.0 件</td>
+                    <td id="ledgerFootRev" class="py-2.5 pl-2 text-right tabular-nums text-[var(--primary)]">0 元</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right Column (5 cols): Breakdown & Battle Report -->
+        <div class="lg:col-span-5 space-y-5 min-w-0">
+
+          <!-- Ledger Card 3: P&L Breakdown -->
+          <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">3. 盈亏明细与保底进度估算</h2>
+              <span id="ledgerTaxNote" class="text-xs text-[var(--muted-foreground)]">--</span>
+            </div>
+            <div id="ledgerBreakdownBox" class="space-y-2 text-xs tabular-nums"></div>
+          </section>
+
+          <!-- Ledger Card 4: Save to Ledger Book & Battle Report -->
+          <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">4. 记入历史账本 &amp; 战报</h2>
+              <button id="btnCopyLedgerReport" type="button" class="et-pill no-print">
+                复制实测战报
+              </button>
+            </div>
+            <div class="space-y-2.5 no-print">
+              <div class="flex flex-wrap gap-2">
+                <input id="ledgerMemo" type="text" placeholder="备注（如：真我假面 第1轮、晚间上头3组）"
+                  class="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnSaveRecord" type="button" class="et-pill-primary flex-1 text-center">
+                  记入账本
+                </button>
+                <button id="btnSaveAndClear" type="button" class="et-pill flex-1 text-center">
+                  记入账本并清零录入
+                </button>
+              </div>
+            </div>
+            <pre id="ledgerReportPreview"
+              class="text-xs leading-relaxed whitespace-pre-wrap break-words p-3 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] font-mono max-h-72 overflow-y-auto"></pre>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Ledger Card 5: Full-Width History Book -->
+      <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">5. 历史搓冰账本（累计总盈亏）</h2>
+            <span id="historyCountTag" class="et-tag tabular-nums">共 0 笔记录</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button id="btnExportCsv" type="button" class="et-pill">
+              导出 CSV 表格
+            </button>
+            <button id="btnClearHistory" type="button" class="et-pill">
+              清空历史账本
+            </button>
+          </div>
+        </div>
+
+        <!-- History Cumulative KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular-nums">
+          <div class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-1">
+            <div class="text-[var(--muted-foreground)]">累计总抽数 / 笔数</div>
+            <div id="histTotalPulls" class="text-lg font-bold text-[var(--foreground)]">0 抽</div>
+            <div id="histTotalCountSub" class="text-[var(--muted-foreground)]">共 0 笔记录</div>
+          </div>
+          <div class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-1">
+            <div class="text-[var(--muted-foreground)]">历史累计净投入</div>
+            <div id="histTotalCost" class="text-lg font-bold text-[var(--foreground)]">0 元</div>
+            <div id="histAvgCostSub" class="text-[var(--muted-foreground)]">单抽均摊 --</div>
+          </div>
+          <div class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-1">
+            <div class="text-[var(--muted-foreground)]">历史累计税后产出</div>
+            <div id="histTotalRev" class="text-lg font-bold et-gold">0 元</div>
+            <div id="histTotalDropsSub" class="text-[var(--muted-foreground)]">累计出货 0 件</div>
+          </div>
+          <div class="rounded-md bg-[var(--background)] border border-[var(--card-border)] p-3 space-y-1">
+            <div class="text-[var(--muted-foreground)]">历史累计总盈亏</div>
+            <div id="histTotalProfit" class="text-lg font-bold text-[var(--foreground)]">0 元</div>
+            <div id="histTotalRoi" class="text-[var(--muted-foreground)]">综合收益率 --</div>
+          </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[700px]">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-2 font-medium w-32">记录时间</th>
+                <th class="py-2 px-2 font-medium">备注</th>
+                <th class="py-2 px-2 font-medium text-right w-20">抽数</th>
+                <th class="py-2 px-2 font-medium text-right w-24">净投入</th>
+                <th class="py-2 px-2 font-medium text-right w-24">税后产出</th>
+                <th class="py-2 px-2 font-medium text-right w-28">单笔盈亏</th>
+                <th class="py-2 px-2 font-medium">出货摘要</th>
+                <th class="py-2 pl-2 font-medium text-right w-24 no-print">操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody" class="divide-y divide-[var(--card-border)]">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /#panelLedger -->
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"
+    class="fixed bottom-4 right-4 px-3.5 py-2 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    已复制到剪贴板
+  </div>
+
+  <script>
+    const DEFAULT_ITEMS = [
+      { id: 'wacc',   name: '武器饰品',   prob: 0.10, price: 550, inSet10: true,  group: 'right' },
+      { id: 'ear',    name: '耳环饰品',   prob: 0.40, price: 300, inSet10: true,  group: 'right' },
+      { id: 'face',   name: '脸下饰品',   prob: 0.50, price: 100, inSet10: true,  group: 'right' },
+      { id: 'bacc',   name: '下衣饰品',   prob: 0.55, price: 100, inSet10: true,  group: 'right' },
+      { id: 'weapon', name: '武器箱',     prob: 0.45, price: 150, inSet10: true,  group: 'right' },
+      { id: 'hair',   name: '原发型箱',   prob: 0.45, price: 50,  inSet10: true,  group: 'left'  },
+      { id: 'ahair',  name: '特异发型箱', prob: 0.45, price: 40,  inSet10: false, group: 'left'  },
+      { id: 'top',    name: '上衣箱',     prob: 0.90, price: 15,  inSet10: true,  group: 'left'  },
+      { id: 'bot',    name: '下衣箱',     prob: 0.90, price: 15,  inSet10: true,  group: 'left'  },
+      { id: 'gloves', name: '手套箱',     prob: 1.65, price: 10,  inSet10: true,  group: 'left'  },
+      { id: 'shoes',  name: '鞋子箱',     prob: 1.65, price: 10,  inSet10: true,  group: 'left'  }
+    ];
+
+    const CHART_COLORS = [
+      'var(--chart-1)',
+      'var(--chart-2)',
+      'var(--chart-3)',
+      'var(--chart-4)',
+      'var(--chart-5)',
+      'var(--chart-6)'
+    ];
+
+    let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    let selectedPityTargetId = 'wacc';
+
+    const el = (id) => document.getElementById(id);
+
+    function fmtMoney(n, digits = 2) {
+      if (!isFinite(n)) return '--';
+      return n.toFixed(digits) + ' 元';
+    }
+
+    function fmtSigned(n, digits = 2) {
+      if (!isFinite(n)) return '--';
+      const sign = n >= 0 ? '+' : '';
+      return sign + n.toFixed(digits) + ' 元';
+    }
+
+    function fmtPct(n, digits = 1) {
+      if (!isFinite(n)) return '--';
+      const sign = n >= 0 ? '+' : '';
+      return sign + n.toFixed(digits) + '%';
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2000);
+    }
+
+    function syncPityTargetSelect() {
+      const sel = el('pityTarget');
+      const prev = selectedPityTargetId;
+      sel.innerHTML = '';
+
+      const autoOpt = document.createElement('option');
+      autoOpt.value = '__AUTO__';
+      autoOpt.textContent = '自动选最高价部件';
+      sel.appendChild(autoOpt);
+
+      items.forEach((it) => {
+        const opt = document.createElement('option');
+        opt.value = it.id;
+        opt.textContent = `${it.name || '未命名'} (${it.price}元)`;
+        sel.appendChild(opt);
+      });
+
+      if (prev === '__AUTO__' || items.some((it) => it.id === prev)) {
+        sel.value = prev;
+      } else {
+        selectedPityTargetId = '__AUTO__';
+        sel.value = '__AUTO__';
+      }
+    }
+
+    function renderItemsTable() {
+      const tbody = el('itemsTbody');
+      tbody.innerHTML = '';
+
+      items.forEach((it, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[var(--background)]/50 transition';
+        tr.innerHTML = `
+          <td class="py-1.5 pr-2 text-center">
+            <input type="checkbox" data-idx="${idx}" data-field="inSet10" ${it.inSet10 ? 'checked' : ''}
+              class="item-check accent-[var(--primary)] cursor-pointer align-middle" title="计入套10总价" />
+          </td>
+          <td class="py-1.5 pr-2">
+            <input type="text" data-idx="${idx}" data-field="name" value="${it.name.replace(/"/g, '&quot;')}"
+              class="item-input w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input type="number" step="0.01" min="0" max="100" data-idx="${idx}" data-field="prob" value="${it.prob}"
+              class="item-input w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input type="number" step="1" min="0" data-idx="${idx}" data-field="price" value="${it.price}"
+              class="item-input w-full px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          </td>
+          <td id="row-ev-${idx}" class="py-1.5 px-2 text-right tabular-nums text-[var(--foreground)]">--</td>
+          <td id="row-share-${idx}" class="py-1.5 pl-2 text-right tabular-nums text-[var(--muted-foreground)]">--</td>
+          <td class="py-1.5 pl-2 text-right no-print">
+            <button type="button" data-del="${idx}" title="删除该部件"
+              class="btn-del px-1.5 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--background)] cursor-pointer">
+              ✕
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.item-check').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          items[idx].inSet10 = e.target.checked;
+          recalculate();
+        });
+      });
+
+      tbody.querySelectorAll('.item-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          if (field === 'name') {
+            items[idx].name = e.target.value;
+          } else {
+            items[idx][field] = Math.max(0, parseFloat(e.target.value) || 0);
+          }
+          syncPityTargetSelect();
+          recalculate();
+        });
+      });
+
+      tbody.querySelectorAll('.btn-del').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.del);
+          items.splice(idx, 1);
+          renderItemsTable();
+          syncPityTargetSelect();
+          recalculate();
+        });
+      });
+    }
+
+    function getParams() {
+      const packPrice = Math.max(0, parseFloat(el('packPrice').value) || 0);
+      const packPityCount = Math.max(1, parseFloat(el('packPityCount').value) || 1);
+      const packNonPityCount = Math.max(0, parseFloat(el('packNonPityCount').value) || 0);
+      const nonPityPrice = Math.max(0, parseFloat(el('nonPityPrice').value) || 0);
+      const pityMarketPrice = Math.max(0, parseFloat(el('pityMarketPrice').value) || 0);
+      const taxRate = Math.min(99, Math.max(0, parseFloat(el('taxRate').value) || 0)) / 100;
+      const pityPulls = Math.max(1, parseFloat(el('pityPulls').value) || 352.93);
+      const junkEv = Math.max(0, parseFloat(el('junkEv').value) || 0);
+      return { packPrice, packPityCount, packNonPityCount, nonPityPrice, pityMarketPrice, taxRate, pityPulls, junkEv };
+    }
+
+    function recalculate() {
+      const p = getParams();
+      const netFactor = 1 - p.taxRate;
+
+      // Per-item EV
+      let totalProb = 0;
+      let grossItemEv = 0;
+      const itemBreakdown = items.map((it) => {
+        const prob = Math.max(0, Number(it.prob) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        const evGross = (prob / 100) * price;
+        const evNet = evGross * netFactor;
+        totalProb += prob;
+        grossItemEv += evGross;
+        return { ...it, evGross, evNet };
+      });
+
+      const singleEvGross = grossItemEv + p.junkEv;
+      const singleEvNet = grossItemEv * netFactor + p.junkEv;
+
+      // Update table row readouts
+      itemBreakdown.forEach((it, idx) => {
+        const evCell = el(`row-ev-${idx}`);
+        const shareCell = el(`row-share-${idx}`);
+        if (evCell) evCell.textContent = it.evNet.toFixed(3) + ' 元';
+        const share = grossItemEv > 0 ? (it.evGross / grossItemEv) * 100 : 0;
+        if (shareCell) shareCell.textContent = share.toFixed(1) + '%';
+      });
+
+      el('totalProbBadge').textContent = `总出货率 ${totalProb.toFixed(2)}%`;
+      el('footProb').textContent = totalProb.toFixed(2) + '%';
+      el('footEv').textContent = `${grossItemEv.toFixed(3)} / ${(grossItemEv * netFactor).toFixed(3)} 元`;
+
+      // Set 10 total price calculation
+      let set10Count = 0;
+      let set10Total = 0;
+      let set10Left = 0;
+      let set10Right = 0;
+      let setAllTotal = 0;
+      itemBreakdown.forEach((it) => {
+        setAllTotal += it.price;
+        if (it.inSet10) {
+          set10Count += 1;
+          set10Total += it.price;
+          if (it.group === 'left') {
+            set10Left += it.price;
+          } else {
+            set10Right += it.price;
+          }
+        }
+      });
+
+      el('footSetCount').textContent = `${set10Count}件`;
+      el('footSetPrice').textContent = `${set10Total.toFixed(0)} 元`;
+      el('set10CountTag').textContent = `已选 ${set10Count} 件`;
+      el('set10Total').textContent = `${set10Total.toFixed(0)} 元`;
+      el('set10Left').textContent = `${set10Left.toFixed(0)} 元`;
+      el('set10Right').textContent = `${set10Right.toFixed(0)} 元`;
+      el('setAllTotal').textContent = `${setAllTotal.toFixed(0)} 元`;
+
+      // Pity target
+      let targetItem = null;
+      if (selectedPityTargetId === '__AUTO__') {
+        targetItem = itemBreakdown.reduce((best, cur) => (!best || cur.price > best.price ? cur : best), null);
+      } else {
+        targetItem = itemBreakdown.find((it) => it.id === selectedPityTargetId) || null;
+      }
+      const pityTargetName = targetItem ? targetItem.name : '无';
+      const pityTargetNetVal = targetItem ? targetItem.price * netFactor : 0;
+      const pityBonusPerIb = pityTargetNetVal / p.pityPulls;
+      const pityIbTotalEv = singleEvNet + pityBonusPerIb;
+
+      // Pity cost math
+      const packsPerPity = p.pityPulls / p.packPityCount;
+      const intPacksPerPity = Math.ceil(packsPerPity);
+      const grossCostPerPity = packsPerPity * p.packPrice;
+      const bonusIbPerPity = packsPerPity * p.packNonPityCount;
+      const bonusSellRevPerPity = bonusIbPerPity * p.nonPityPrice;
+      const netCostPerPity = grossCostPerPity - bonusSellRevPerPity;
+      const effectivePityIbCost = (p.packPrice - p.packNonPityCount * p.nonPityPrice) / p.packPityCount;
+
+      el('packUnitCostInfo').textContent =
+        `卖不保底后保底冰机折算成本：${effectivePityIbCost.toFixed(2)} 元/个`;
+
+      const set10DiffPity = netCostPerPity - set10Total;
+      el('set10CompareNote').textContent =
+        `直买套10需 ${set10Total.toFixed(0)} 元 vs 吃1次保底净投入约 ${Math.round(netCostPerPity)} 元（差额 ${set10DiffPity >= 0 ? '自搓多投入 ' + Math.round(set10DiffPity) : '直买多花 ' + Math.round(Math.abs(set10DiffPity))} 元；若只图自用不倒卖，直买现货可避开脸黑风险）。`;
+
+      // Strategies (per pack & per pity)
+      // Strat A: Buy pack, open ALL (pity + non-pity)
+      const stratA_evPack = p.packPityCount * pityIbTotalEv + p.packNonPityCount * singleEvNet;
+      const stratA_netPack = stratA_evPack - p.packPrice;
+      const stratA_roi = p.packPrice > 0 ? (stratA_netPack / p.packPrice) * 100 : 0;
+      const stratA_netPity = stratA_netPack * packsPerPity;
+
+      // Strat B: Buy pack, sell non-pity @market, open pity
+      const stratB_evPack = p.packPityCount * pityIbTotalEv + p.packNonPityCount * p.nonPityPrice;
+      const stratB_netPack = stratB_evPack - p.packPrice;
+      const stratB_roi = p.packPrice > 0 ? (stratB_netPack / p.packPrice) * 100 : 0;
+      const stratB_netPity = stratB_netPack * packsPerPity;
+
+      // Strat C: Buy non-pity from market @nonPityPrice and open
+      const stratC_netPerIb = singleEvNet - p.nonPityPrice;
+      const stratC_roi = p.nonPityPrice > 0 ? (stratC_netPerIb / p.nonPityPrice) * 100 : 0;
+
+      // Strat D: Buy pack, sell ALL (pity @pityMarketPrice + non-pity @nonPityPrice)
+      const stratD_evPack = p.packPityCount * p.pityMarketPrice + p.packNonPityCount * p.nonPityPrice;
+      const stratD_netPack = stratD_evPack - p.packPrice;
+      const stratD_roi = p.packPrice > 0 ? (stratD_netPack / p.packPrice) * 100 : 0;
+      const stratD_netPity = stratD_netPack * packsPerPity;
+
+      const strategies = [
+        {
+          id: 'A',
+          title: '策略 A：全自搓（保底 + 不保底全开）',
+          desc: `单组开 ${p.packPityCount} 保底 + ${p.packNonPityCount} 不保底`,
+          packEv: stratA_evPack,
+          packNet: stratA_netPack,
+          roi: stratA_roi,
+          pityNet: stratA_netPity,
+          comparablePack: true
+        },
+        {
+          id: 'B',
+          title: '策略 B：卖不保底 + 自搓保底（稳健推荐）',
+          desc: `卖 ${p.packNonPityCount} 不保底回血 ${(p.packNonPityCount * p.nonPityPrice).toFixed(1)} 元，自搓 ${p.packPityCount} 保底`,
+          packEv: stratB_evPack,
+          packNet: stratB_netPack,
+          roi: stratB_roi,
+          pityNet: stratB_netPity,
+          comparablePack: true
+        },
+        {
+          id: 'D',
+          title: '策略 D：买礼包全卖（按所填保底市价）',
+          desc: `卖 ${p.packPityCount} 保底(@${p.pityMarketPrice}元) + ${p.packNonPityCount} 不保底(@${p.nonPityPrice}元)`,
+          packEv: stratD_evPack,
+          packNet: stratD_netPack,
+          roi: stratD_roi,
+          pityNet: stratD_netPity,
+          comparablePack: true
+        },
+        {
+          id: 'C',
+          title: '策略 C：不买礼包，市价直购不保底自搓',
+          desc: `以 ${p.nonPityPrice} 元/个 直接买不保底冰机开箱`,
+          perIbNet: stratC_netPerIb,
+          roi: stratC_roi,
+          comparablePack: false
+        }
+      ];
+
+      // Determine best pack strategy
+      const packStrats = strategies.filter((s) => s.comparablePack);
+      const bestPack = packStrats.reduce((best, cur) => (cur.packNet > best.packNet ? cur : best), packStrats[0]);
+
+      // Update KPI cards
+      el('kpiSingleEv').textContent = singleEvNet.toFixed(2) + ' 元';
+      el('kpiSingleEvSub').textContent =
+        p.taxRate > 0
+          ? `税前 ${singleEvGross.toFixed(2)} 元 · 相对不保底市价 ${fmtSigned(stratC_netPerIb)}`
+          : `相对不保底市价(${p.nonPityPrice}元) ${fmtSigned(stratC_netPerIb)}`;
+
+      el('kpiPityIbEv').textContent = pityIbTotalEv.toFixed(2) + ' 元';
+      el('kpiPityBonusSub').textContent = `含保底换「${pityTargetName}」附加值 +${pityBonusPerIb.toFixed(2)} 元/抽`;
+
+      el('kpiPityNetCost').textContent = Math.round(netCostPerPity).toLocaleString() + ' 元';
+      el('kpiPityGrossSub').textContent = `毛投入 ${Math.round(grossCostPerPity).toLocaleString()} 元（约 ${packsPerPity.toFixed(2)} 组 / 整买 ${intPacksPerPity} 组）`;
+
+      el('kpiBestStrat').textContent = bestPack.title.split('（')[0];
+      el('kpiBestStrat').className =
+        'text-base font-bold leading-snug ' +
+        (bestPack.packNet >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]');
+      el('kpiBestStratSub').textContent = `单组 ${fmtSigned(bestPack.packNet)} (${fmtPct(bestPack.roi)}) · 吃满保底 ${fmtSigned(bestPack.pityNet, 0)}`;
+
+      // Render Strategy Cards
+      const sc = el('strategyCards');
+      sc.innerHTML = '';
+      strategies.forEach((s) => {
+        const isBest = s.comparablePack && s.id === bestPack.id;
+        const positive = (s.comparablePack ? s.packNet : s.perIbNet) >= 0;
+        const valColor = positive ? 'text-[var(--success)]' : 'text-[var(--error)]';
+        const card = document.createElement('div');
+        card.className =
+          'rounded-md p-3 border transition ' +
+          (isBest
+            ? 'bg-[var(--background)] border-[var(--primary)]'
+            : 'bg-[var(--background)]/60 border-[var(--card-border)]');
+
+        if (s.comparablePack) {
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-semibold text-[var(--foreground)]">${s.title}</span>
+                  ${isBest ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-[var(--primary)] text-[var(--primary-foreground)]">期望最高</span>' : ''}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">${s.desc}</div>
+              </div>
+              <div class="text-right shrink-0 tabular-nums">
+                <div class="text-sm font-bold ${valColor}">${fmtSigned(s.packNet)}/组</div>
+                <div class="text-xs text-[var(--muted-foreground)]">ROI ${fmtPct(s.roi)}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[var(--card-border)] flex flex-wrap justify-between gap-2 text-xs tabular-nums text-[var(--muted-foreground)]">
+              <span>单组总期望产出：<strong class="text-[var(--foreground)]">${s.packEv.toFixed(2)} 元</strong></span>
+              <span>吃 1 次保底净收益：<strong class="${valColor}">${fmtSigned(s.pityNet, 0)}</strong></span>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs font-semibold text-[var(--foreground)]">${s.title}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${s.desc}</div>
+              </div>
+              <div class="text-right shrink-0 tabular-nums">
+                <div class="text-sm font-bold ${valColor}">${fmtSigned(s.perIbNet)}/个</div>
+                <div class="text-xs text-[var(--muted-foreground)]">ROI ${fmtPct(s.roi)}</div>
+              </div>
+            </div>
+          `;
+        }
+        sc.appendChild(card);
+      });
+
+      // Break-even guidance
+      const diffAB = stratA_netPack - stratB_netPack;
+      el('breakEvenBox').innerHTML = `
+        <div class="font-semibold text-[var(--foreground)]">关键盈亏平衡点提示</div>
+        <div>• <strong>不保底冰机</strong>：单抽期望 <strong class="text-[var(--foreground)]">${singleEvNet.toFixed(2)} 元</strong> vs 市价 <strong class="text-[var(--foreground)]">${p.nonPityPrice.toFixed(2)} 元</strong> → ${
+          singleEvNet > p.nonPityPrice
+            ? `自搓每组比卖掉多赚 <strong class="text-[var(--success)]">+${diffAB.toFixed(2)} 元</strong>（但需承担出货波动）。`
+            : `直接卖掉每组比自搓多赚 <strong class="text-[var(--success)]">+${Math.abs(diffAB).toFixed(2)} 元</strong>，强烈建议卖掉不保底！`
+        }</div>
+        <div>• <strong>保底冰机</strong>：自搓综合期望 <strong class="text-[var(--foreground)]">${pityIbTotalEv.toFixed(2)} 元/个</strong>（成本 ${effectivePityIbCost.toFixed(2)} 元/个）。只有当保底冰机市价高于 <strong class="text-[var(--foreground)]">${pityIbTotalEv.toFixed(2)} 元/个</strong> 时，直接卖保底冰机才比自搓吃保底更划算。</div>
+      `;
+
+      // Render EV Contribution Bars
+      const barsEl = el('evBars');
+      barsEl.innerHTML = '';
+      const barEntries = [
+        { name: `保底附加（换${pityTargetName}）`, val: pityBonusPerIb, color: 'var(--primary)' },
+        ...itemBreakdown
+          .filter((it) => it.evNet > 0)
+          .sort((a, b) => b.evNet - a.evNet)
+          .map((it, i) => ({ name: it.name, val: it.evNet, color: CHART_COLORS[i % CHART_COLORS.length] }))
+      ];
+      if (p.junkEv > 0) {
+        barEntries.push({ name: '杂物均价补贴', val: p.junkEv, color: 'var(--muted-foreground)' });
+      }
+      const totalBarSum = barEntries.reduce((acc, b) => acc + b.val, 0);
+      const maxBarVal = barEntries.reduce((m, b) => Math.max(m, b.val), 0.001);
+
+      barEntries.forEach((b) => {
+        const widthPct = Math.max(2, (b.val / maxBarVal) * 100);
+        const sharePct = totalBarSum > 0 ? (b.val / totalBarSum) * 100 : 0;
+        const row = document.createElement('div');
+        row.className = 'space-y-1 text-xs';
+        row.innerHTML = `
+          <div class="flex justify-between gap-2 tabular-nums">
+            <span class="text-[var(--foreground)] truncate">${b.name}</span>
+            <span class="text-[var(--muted-foreground)] shrink-0">${b.val.toFixed(3)} 元 (${sharePct.toFixed(1)}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-200" style="width:${widthPct.toFixed(1)}%; background:${b.color};"></div>
+          </div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      // Generate Text Report
+      const reportLines = [
+        `【艾尔之光挫冰机期望与策略分析报告】`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `一、基础参数设定`,
+        `• 礼包配置：${p.packPrice}元 = ${p.packPityCount}保底 + ${p.packNonPityCount}不保底`,
+        `• 冰机市价：不保底 ${p.nonPityPrice}元/个 ｜ 保底 ${p.pityMarketPrice}元/个`,
+        `• 保底设定：均需 ${p.pityPulls.toFixed(2)} 抽满100%（自选兑换「${pityTargetName}」，税后折算 ${pityTargetNetVal.toFixed(1)}元）`,
+        `• 出货税率：${(p.taxRate * 100).toFixed(1)}%${p.junkEv > 0 ? ` ｜ 杂物补贴 ${p.junkEv}元/抽` : ''}`,
+        `• 套10总价（已选${set10Count}件）：${set10Total.toFixed(0)} 元（左五 ${set10Left.toFixed(0)}元 + 右五 ${set10Right.toFixed(0)}元 ｜ 全部部件含双发型 ${setAllTotal.toFixed(0)}元）`,
+        ``,
+        `二、吃一次保底成本`,
+        `• 理论需买：${packsPerPity.toFixed(2)} 组（按整组买需 ${intPacksPerPity} 组）`,
+        `• 毛投入：${grossCostPerPity.toFixed(0)} 元（整买 ${intPacksPerPity} 组为 ${(intPacksPerPity * p.packPrice).toFixed(0)} 元）`,
+        `• 卖掉附赠不保底回血：${bonusSellRevPerPity.toFixed(0)} 元（约 ${bonusIbPerPity.toFixed(1)} 个）`,
+        `• 吃满保底净投入：${netCostPerPity.toFixed(0)} 元（保底冰机折算成本 ${effectivePityIbCost.toFixed(2)} 元/个）`,
+        ``,
+        `三、单抽期望价值（税后）`,
+        `• 冰装总出货率：${totalProb.toFixed(2)}%`,
+        `• 单抽期望（不保底冰机）：${singleEvNet.toFixed(3)} 元/抽`,
+        `• 保底附加值：+${pityBonusPerIb.toFixed(3)} 元/抽`,
+        `• 保底冰机综合期望：${pityIbTotalEv.toFixed(3)} 元/抽`,
+        ``,
+        `四、各策略收益对比（单组 ${p.packPrice}元 / 吃1次保底）`,
+        `• 策略A [全自搓]：单组 ${fmtSigned(stratA_netPack)} (${fmtPct(stratA_roi)}) ｜ 1轮保底 ${fmtSigned(stratA_netPity, 0)}`,
+        `• 策略B [卖不保底+自搓保底]：单组 ${fmtSigned(stratB_netPack)} (${fmtPct(stratB_roi)}) ｜ 1轮保底 ${fmtSigned(stratB_netPity, 0)}`,
+        `• 策略D [买礼包全卖]：单组 ${fmtSigned(stratD_netPack)} (${fmtPct(stratD_roi)}) ｜ 1轮保底 ${fmtSigned(stratD_netPity, 0)}`,
+        `• 策略C [市价直购不保底搓]：单个 ${fmtSigned(stratC_netPerIb, 3)} (${fmtPct(stratC_roi)})`,
+        ``,
+        `五、核心结论`,
+        `• 数学期望最高：${bestPack.title}`,
+        `• 不保底冰机建议：${singleEvNet > p.nonPityPrice ? `自搓期望(${singleEvNet.toFixed(2)}元) > 市价(${p.nonPityPrice}元)，长期自搓略赚，求稳可4元卖掉降波动` : `自搓期望(${singleEvNet.toFixed(2)}元) <= 市价(${p.nonPityPrice}元)，直接卖掉更划算`}`,
+        `• 保底冰机盈亏线：市价需高于 ${pityIbTotalEv.toFixed(2)} 元/个 才建议直接出售，否则自搓吃保底更优。`
+      ];
+
+      el('reportPreview').textContent = reportLines.join('\n');
+      runDistributionAndRender(p, itemBreakdown, pityTargetNetVal, pityBonusPerIb, packsPerPity, reportLines);
+      recalculateLedger();
+      saveState();
+    }
+
+    // Distribution Simulation State
+    let distScope = 'pack'; // 'pack' | 'pity'
+    let distStrat = 'A';    // 'A' | 'B'
+    let simSeed = 20261202;
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function runDistributionAndRender(p, itemBreakdown, pityTargetNetVal, pityBonusPerIb, packsPerPity, reportLines) {
+      const trials = distScope === 'pack' ? 5000 : 3000;
+      const netFactor = 1 - p.taxRate;
+
+      // Build CDF for single pull
+      const cdfProbs = [];
+      const cdfVals = [];
+      let cum = 0;
+      itemBreakdown.forEach((it) => {
+        const pr = Math.max(0, Number(it.prob) || 0) / 100;
+        if (pr > 0) {
+          cum += pr;
+          cdfProbs.push(cum);
+          cdfVals.push((Number(it.price) || 0) * netFactor);
+        }
+      });
+      const maxProb = cum;
+      const cdfLen = cdfProbs.length;
+
+      let pullCount = 0;
+      let fixedRevenue = 0;
+      let totalCost = 0;
+      let scopeLabel = '';
+      const includePackPity = el('chkPackIncludePity').checked;
+
+      if (distScope === 'pack') {
+        totalCost = p.packPrice;
+        if (distStrat === 'A') {
+          pullCount = Math.round(p.packPityCount + p.packNonPityCount);
+          fixedRevenue = includePackPity ? p.packPityCount * pityBonusPerIb : 0;
+          scopeLabel = `单个礼包 · 策略A（全自搓 ${pullCount} 抽${includePackPity ? '，含保底折现' : '，纯当场出货'}）`;
+        } else {
+          pullCount = Math.round(p.packPityCount);
+          fixedRevenue = p.packNonPityCount * p.nonPityPrice + (includePackPity ? p.packPityCount * pityBonusPerIb : 0);
+          scopeLabel = `单个礼包 · 策略B（卖${p.packNonPityCount}不保底 + 自搓${pullCount}保底${includePackPity ? '，含保底折现' : '，纯当场出货'}）`;
+        }
+      } else {
+        const pityIntPulls = Math.round(p.pityPulls);
+        const bonusIntPulls = Math.round(packsPerPity * p.packNonPityCount);
+        totalCost = packsPerPity * p.packPrice;
+        if (distStrat === 'A') {
+          pullCount = pityIntPulls + bonusIntPulls;
+          fixedRevenue = pityTargetNetVal;
+          scopeLabel = `吃满1次保底 · 策略A（约${packsPerPity.toFixed(1)}组，全自搓 ${pullCount} 抽 + 必得保底）`;
+        } else {
+          pullCount = pityIntPulls;
+          fixedRevenue = pityTargetNetVal + bonusIntPulls * p.nonPityPrice;
+          scopeLabel = `吃满1次保底 · 策略B（约${packsPerPity.toFixed(1)}组，卖不保底回血 + 自搓 ${pullCount} 抽 + 必得保底）`;
+        }
+      }
+
+      const rand = mulberry32(simSeed);
+      const nets = new Float64Array(trials);
+      let winCount = 0;
+      let sum = 0;
+
+      for (let t = 0; t < trials; t++) {
+        let rev = fixedRevenue + pullCount * p.junkEv;
+        for (let k = 0; k < pullCount; k++) {
+          const r = rand();
+          if (r < maxProb) {
+            for (let j = 0; j < cdfLen; j++) {
+              if (r < cdfProbs[j]) {
+                rev += cdfVals[j];
+                break;
+              }
+            }
+          }
+        }
+        const net = rev - totalCost;
+        nets[t] = net;
+        sum += net;
+        if (net >= 0) winCount++;
+      }
+
+      const sorted = Array.from(nets).sort((a, b) => a - b);
+      const mean = sum / trials;
+      let sqSum = 0;
+      for (let i = 0; i < trials; i++) {
+        const d = nets[i] - mean;
+        sqSum += d * d;
+      }
+      const std = Math.sqrt(sqSum / trials);
+
+      const q = (pct) => sorted[Math.min(trials - 1, Math.max(0, Math.floor(pct * (trials - 1))))];
+      const p10 = q(0.10);
+      const p25 = q(0.25);
+      const p50 = q(0.50);
+      const p75 = q(0.75);
+      const p90 = q(0.90);
+      const winRate = (winCount / trials) * 100;
+
+      // Update KPI readouts
+      el('distWinRate').textContent = winRate.toFixed(1) + '%';
+      el('distWinRate').className = 'text-base font-bold mt-0.5 ' + (winRate >= 50 ? 'text-[var(--success)]' : 'text-[var(--warning)]');
+
+      const setQEl = (id, val) => {
+        const node = el(id);
+        node.textContent = fmtSigned(val, 0);
+        node.className = 'text-sm font-semibold mt-0.5 ' + (val >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]');
+      };
+      setQEl('distP10', p10);
+      setQEl('distP50', p50);
+      setQEl('distP90', p90);
+      el('distMeanStd').textContent = `${fmtSigned(mean, 0).replace(' 元', '')} ± ${std.toFixed(0)} 元`;
+      el('distChartTitle').textContent = `净收益分布（${scopeLabel}）`;
+
+      // Build Histogram Bins aligned nicely around 0
+      const minV = q(0.01);
+      const maxV = q(0.99);
+      const span = Math.max(10, maxV - minV);
+      const rawStep = span / 9;
+      const niceSteps = [10, 20, 25, 50, 100, 150, 200, 250, 300, 500, 1000, 2000];
+      const step = niceSteps.find((s) => s >= rawStep) || Math.ceil(rawStep / 100) * 100;
+      const startBin = Math.floor(minV / step) * step;
+      const endBin = Math.ceil(maxV / step) * step;
+
+      const bins = [];
+      for (let edge = startBin; edge < endBin; edge += step) {
+        bins.push({ lo: edge, hi: edge + step, count: 0 });
+      }
+      if (bins.length === 0) {
+        bins.push({ lo: -step, hi: step, count: 0 });
+      }
+
+      for (let i = 0; i < trials; i++) {
+        const v = nets[i];
+        let idx = Math.floor((v - startBin) / step);
+        if (idx < 0) idx = 0;
+        if (idx >= bins.length) idx = bins.length - 1;
+        bins[idx].count++;
+      }
+
+      const maxBinCount = bins.reduce((m, b) => Math.max(m, b.count), 1);
+      const histEl = el('distHistogram');
+      histEl.innerHTML = '';
+
+      bins.forEach((b) => {
+        const pct = (b.count / trials) * 100;
+        const wPct = Math.max(1, (b.count / maxBinCount) * 100);
+        const isProfit = b.lo >= 0;
+        const isMixed = b.lo < 0 && b.hi > 0;
+        const barColor = isProfit ? 'var(--success)' : (isMixed ? 'var(--warning)' : 'var(--error)');
+        const label = `${b.lo >= 0 ? '+' : ''}${b.lo} ~ ${b.hi >= 0 ? '+' : ''}${b.hi}元`;
+
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 items-center gap-2 text-xs tabular-nums';
+        row.innerHTML = `
+          <div class="col-span-4 sm:col-span-3 text-right text-[var(--muted-foreground)] truncate" title="${label}">${label}</div>
+          <div class="col-span-6 sm:col-span-7 h-4 rounded bg-[var(--card)] overflow-hidden flex items-center">
+            <div class="h-full rounded transition-all duration-200" style="width:${wPct.toFixed(1)}%; background:${barColor}; opacity:0.85;"></div>
+          </div>
+          <div class="col-span-2 text-right font-medium text-[var(--foreground)]">${pct.toFixed(1)}%</div>
+        `;
+        histEl.appendChild(row);
+      });
+
+      // Summary interpretation note
+      el('distSummaryNote').innerHTML =
+        `在 <strong>${trials.toLocaleString()} 次</strong>随机模拟中（投入成本 ${totalCost.toFixed(0)} 元）：<strong>${winRate.toFixed(1)}%</strong> 的玩家能够回本或盈利；` +
+        `最常见的中间 50% 玩家（P25~P75）净收益落在 <strong class="text-[var(--foreground)]">${fmtSigned(p25, 0)} ~ ${fmtSigned(p75, 0)}</strong> 区间，` +
+        `中位数为 <strong class="${p50 >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtSigned(p50, 0)}</strong>` +
+        `${p50 < mean - 10 ? '（明显低于均值，说明正期望很大程度依赖抽中武器饰品/耳环等低概率大奖拉高）。' : '（与均值较为接近，收益分布相对平稳）。'}`;
+
+      // Append distribution summary into the text report
+      if (reportLines) {
+        reportLines.push(
+          ``,
+          `六、价值分布参考（${scopeLabel}）`,
+          `• 回本/盈利概率：${winRate.toFixed(1)}%`,
+          `• P10 非酋线：${fmtSigned(p10, 0)} ｜ P50 中位数：${fmtSigned(p50, 0)} ｜ P90 欧皇线：${fmtSigned(p90, 0)}`,
+          `• 模拟均值 ± 标准差：${fmtSigned(mean, 0)} ± ${std.toFixed(0)} 元`
+        );
+        el('reportPreview').textContent = reportLines.join('\n');
+      }
+    }
+
+    function copyReport() {
+      const text = el('reportPreview').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('报告已复制到剪贴板')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('报告已复制到剪贴板');
+    }
+
+    const STORAGE_KEY = 'elsword_ib_calc_state_v1';
+    const PARAM_IDS = ['packPrice', 'packPityCount', 'packNonPityCount', 'nonPityPrice', 'pityMarketPrice', 'taxRate', 'pityPulls', 'junkEv'];
+    const LEDGER_INPUT_IDS = ['ledgerPacks', 'ledgerSoldNonPity', 'ledgerExtraPity', 'ledgerExtraNonPity', 'ledgerExtraCash', 'ledgerDirectCost', 'ledgerDirectPulls', 'ledgerDirectExtraCash'];
+    const DEFAULT_PARAMS = {
+      packPrice: 138,
+      packPityCount: 20,
+      packNonPityCount: 10,
+      nonPityPrice: 4,
+      pityMarketPrice: 5.5,
+      taxRate: 0,
+      pityPulls: 352.93,
+      junkEv: 0
+    };
+
+    let activeMainTab = 'calc'; // 'calc' | 'ledger'
+    let ledgerCostMode = 'pack'; // 'pack' | 'direct'
+    let ledgerDrops = {}; // { [itemId]: count }
+    let ledgerHistory = []; // Array of saved ledger records
+    let lastLedgerSnapshot = null;
+    let isInitialized = false;
+
+    function updateCacheBadge(text) {
+      const badge = el('cacheStatus');
+      if (badge) badge.textContent = text;
+    }
+
+    function saveState() {
+      if (!isInitialized) return;
+      try {
+        const params = {};
+        PARAM_IDS.forEach((id) => {
+          params[id] = el(id).value;
+        });
+        const ledgerInputs = {};
+        LEDGER_INPUT_IDS.forEach((id) => {
+          ledgerInputs[id] = el(id).value;
+        });
+        const payload = {
+          version: 3,
+          updatedAt: Date.now(),
+          items,
+          selectedPityTargetId,
+          params,
+          activeMainTab,
+          ledgerCostMode,
+          ledgerInputs,
+          ledgerDrops,
+          ledgerHistory
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        updateCacheBadge('已自动保存缓存');
+      } catch (e) {
+        updateCacheBadge('缓存不可用');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          updateCacheBadge('默认数据（修改后自动缓存）');
+          return false;
+        }
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          items = data.items.map((it, i) => ({
+            id: it.id || 'item_' + i,
+            name: String(it.name ?? ''),
+            prob: Math.max(0, Number(it.prob) || 0),
+            price: Math.max(0, Number(it.price) || 0),
+            inSet10: Boolean(it.inSet10),
+            group: it.group === 'left' ? 'left' : 'right'
+          }));
+        }
+        if (typeof data.selectedPityTargetId === 'string') {
+          selectedPityTargetId = data.selectedPityTargetId;
+        }
+        if (data.params && typeof data.params === 'object') {
+          PARAM_IDS.forEach((id) => {
+            if (data.params[id] !== undefined && data.params[id] !== null && data.params[id] !== '') {
+              el(id).value = data.params[id];
+            }
+          });
+        }
+        if (data.activeMainTab === 'calc' || data.activeMainTab === 'ledger') {
+          activeMainTab = data.activeMainTab;
+        }
+        if (data.ledgerCostMode === 'pack' || data.ledgerCostMode === 'direct') {
+          ledgerCostMode = data.ledgerCostMode;
+        }
+        if (data.ledgerInputs && typeof data.ledgerInputs === 'object') {
+          LEDGER_INPUT_IDS.forEach((id) => {
+            if (data.ledgerInputs[id] !== undefined && data.ledgerInputs[id] !== null && data.ledgerInputs[id] !== '') {
+              el(id).value = data.ledgerInputs[id];
+            }
+          });
+        }
+        if (data.ledgerDrops && typeof data.ledgerDrops === 'object') {
+          ledgerDrops = {};
+          Object.keys(data.ledgerDrops).forEach((k) => {
+            ledgerDrops[k] = Math.max(0, parseInt(data.ledgerDrops[k], 10) || 0);
+          });
+        }
+        if (Array.isArray(data.ledgerHistory)) {
+          ledgerHistory = data.ledgerHistory;
+        }
+        updateCacheBadge('已读取本地缓存');
+        return true;
+      } catch (e) {
+        updateCacheBadge('默认数据');
+        return false;
+      }
+    }
+
+    function syncMainTabs() {
+      el('panelCalc').classList.toggle('hidden', activeMainTab !== 'calc');
+      el('panelLedger').classList.toggle('hidden', activeMainTab !== 'ledger');
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        const active = btn.dataset.mainTab === activeMainTab;
+        btn.className = 'main-tab-btn et-seg-item' + (active ? ' active' : '');
+      });
+    }
+
+    function syncLedgerCostMode() {
+      el('ledgerModePack').classList.toggle('hidden', ledgerCostMode !== 'pack');
+      el('ledgerModeDirect').classList.toggle('hidden', ledgerCostMode !== 'direct');
+      document.querySelectorAll('.ledger-mode-btn').forEach((btn) => {
+        const active = btn.dataset.costMode === ledgerCostMode;
+        btn.className = 'ledger-mode-btn et-seg-item' + (active ? ' active' : '');
+      });
+    }
+
+    function renderLedgerDropsTable() {
+      const tbody = el('ledgerDropsTbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      items.forEach((it) => {
+        const cnt = Math.max(0, parseInt(ledgerDrops[it.id], 10) || 0);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[var(--background)]/50 transition';
+        tr.innerHTML = `
+          <td class="py-1.5 pr-2 font-medium text-[var(--foreground)]">${it.name || '未命名'}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums text-[var(--muted-foreground)]">${Number(it.price || 0).toFixed(0)} 元</td>
+          <td class="py-1.5 px-2">
+            <div class="flex items-center justify-center gap-1">
+              <button type="button" data-step="-1" data-id="${it.id}"
+                class="ledger-step w-6 h-6 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">−</button>
+              <input type="number" min="0" step="1" data-id="${it.id}" value="${cnt}"
+                class="ledger-drop-input w-14 text-center px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+              <button type="button" data-step="1" data-id="${it.id}"
+                class="ledger-step w-6 h-6 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">+</button>
+            </div>
+          </td>
+          <td id="ledger-exp-${it.id}" class="py-1.5 px-2 text-right tabular-nums text-[var(--muted-foreground)]">0.00 件</td>
+          <td id="ledger-sub-${it.id}" class="py-1.5 pl-2 text-right tabular-nums text-[var(--foreground)]">0 元</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.ledger-drop-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const id = e.target.dataset.id;
+          ledgerDrops[id] = Math.max(0, parseInt(e.target.value, 10) || 0);
+          recalculateLedger();
+          saveState();
+        });
+      });
+
+      tbody.querySelectorAll('.ledger-step').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.dataset.id;
+          const step = Number(e.target.dataset.step);
+          const next = Math.max(0, (parseInt(ledgerDrops[id], 10) || 0) + step);
+          ledgerDrops[id] = next;
+          const inp = tbody.querySelector(`.ledger-drop-input[data-id="${id}"]`);
+          if (inp) inp.value = next;
+          recalculateLedger();
+          saveState();
+        });
+      });
+    }
+
+    function recalculateLedger() {
+      const p = getParams();
+      const netFactor = 1 - p.taxRate;
+
+      let netCost = 0;
+      let grossCost = 0;
+      let soldNonPityRev = 0;
+      let extraCash = 0;
+      let openedPity = 0;
+      let openedNonPity = 0;
+      let totalPulls = 0;
+      let spendDesc = '';
+
+      if (ledgerCostMode === 'pack') {
+        const packs = Math.max(0, parseFloat(el('ledgerPacks').value) || 0);
+        const soldNonPity = Math.max(0, parseFloat(el('ledgerSoldNonPity').value) || 0);
+        const extraPity = Math.max(0, parseFloat(el('ledgerExtraPity').value) || 0);
+        const extraNonPity = Math.max(0, parseFloat(el('ledgerExtraNonPity').value) || 0);
+        extraCash = Math.max(0, parseFloat(el('ledgerExtraCash').value) || 0);
+
+        grossCost = packs * p.packPrice + extraPity * p.pityMarketPrice + extraNonPity * p.nonPityPrice;
+        soldNonPityRev = soldNonPity * p.nonPityPrice;
+        netCost = Math.max(0, grossCost - soldNonPityRev);
+
+        openedPity = packs * p.packPityCount + extraPity;
+        openedNonPity = Math.max(0, packs * p.packNonPityCount - soldNonPity) + extraNonPity;
+        totalPulls = openedPity + openedNonPity;
+        spendDesc = `购买 ${packs} 组礼包${extraPity > 0 ? ` + ${extraPity}单买保底` : ''}${extraNonPity > 0 ? ` + ${extraNonPity}单买不保底` : ''}${soldNonPity > 0 ? `，卖出 ${soldNonPity} 个不保底回血 ${soldNonPityRev.toFixed(0)} 元` : ''}`;
+      } else {
+        netCost = Math.max(0, parseFloat(el('ledgerDirectCost').value) || 0);
+        grossCost = netCost;
+        totalPulls = Math.max(0, parseFloat(el('ledgerDirectPulls').value) || 0);
+        openedPity = totalPulls;
+        extraCash = Math.max(0, parseFloat(el('ledgerDirectExtraCash').value) || 0);
+        spendDesc = `直接记录净投入 ${netCost.toFixed(0)} 元，共开启 ${totalPulls} 抽`;
+      }
+
+      el('ledgerSpendSummary').innerHTML = `
+        <span>${spendDesc}</span>
+        <span>实际开箱总数：<strong class="text-[var(--foreground)]">${totalPulls} 抽</strong>${ledgerCostMode === 'pack' ? `（保底 ${openedPity} + 不保底 ${openedNonPity}）` : ''}</span>
+      `;
+      el('ledgerTaxNote').textContent = `按 ${(p.taxRate * 100).toFixed(1)}% 交易税折算`;
+
+      // Drops revenue & expected comparison
+      let totalDropsCount = 0;
+      let totalExpCount = 0;
+      let dropsRevGross = 0;
+      let dropsRevNet = 0;
+      let expectedDropsRevNet = 0;
+      const dropLines = [];
+
+      items.forEach((it) => {
+        const cnt = Math.max(0, parseInt(ledgerDrops[it.id], 10) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        const prob = Math.max(0, Number(it.prob) || 0) / 100;
+        const expCnt = totalPulls * prob;
+        const subGross = cnt * price;
+        const subNet = subGross * netFactor;
+
+        totalDropsCount += cnt;
+        totalExpCount += expCnt;
+        dropsRevGross += subGross;
+        dropsRevNet += subNet;
+        expectedDropsRevNet += expCnt * price * netFactor;
+
+        const expCell = el(`ledger-exp-${it.id}`);
+        const subCell = el(`ledger-sub-${it.id}`);
+        if (expCell) expCell.textContent = `${expCnt.toFixed(2)} 件`;
+        if (subCell) subCell.textContent = `${subNet.toFixed(0)} 元`;
+
+        if (cnt > 0) {
+          dropLines.push(`  · ${it.name} × ${cnt}（税后 ${subNet.toFixed(0)} 元）`);
+        }
+      });
+
+      // Expected pity value for openedPity
+      let targetItem = null;
+      if (selectedPityTargetId === '__AUTO__') {
+        targetItem = items.reduce((best, cur) => (!best || cur.price > best.price ? cur : best), null);
+      } else {
+        targetItem = items.find((it) => it.id === selectedPityTargetId) || null;
+      }
+      const pityTargetNetVal = targetItem ? targetItem.price * netFactor : 0;
+      const estPityCycles = p.pityPulls > 0 ? openedPity / p.pityPulls : 0;
+      const expectedTotalRevNet = expectedDropsRevNet + Math.floor(estPityCycles) * pityTargetNetVal + totalPulls * p.junkEv;
+
+      const totalRevNet = dropsRevNet + extraCash;
+      const profit = totalRevNet - netCost;
+      const roi = netCost > 0 ? (profit / netCost) * 100 : 0;
+      const luckDiff = totalRevNet - expectedTotalRevNet;
+
+      // Luck tier
+      let luckLabel = '等待录入数据';
+      let luckColor = 'text-[var(--muted-foreground)]';
+      if (totalPulls > 0 || totalDropsCount > 0) {
+        if (expectedTotalRevNet <= 0) {
+          luckLabel = '已记录出货';
+          luckColor = 'text-[var(--foreground)]';
+        } else {
+          const ratio = totalRevNet / expectedTotalRevNet;
+          if (ratio >= 1.35) { luckLabel = '天选欧皇 ✨'; luckColor = 'text-[var(--success)]'; }
+          else if (ratio >= 1.10) { luckLabel = '手气偏欧 👍'; luckColor = 'text-[var(--success)]'; }
+          else if (ratio >= 0.90) { luckLabel = '正常发挥 ⚖️'; luckColor = 'text-[var(--foreground)]'; }
+          else if (ratio >= 0.70) { luckLabel = '略微偏非 😅'; luckColor = 'text-[var(--warning)]'; }
+          else { luckLabel = '资深非酋 💀'; luckColor = 'text-[var(--error)]'; }
+        }
+      }
+
+      // KPIs
+      el('ledgerKpiCost').textContent = `${netCost.toFixed(0)} 元`;
+      el('ledgerKpiCostSub').textContent = soldNonPityRev > 0 ? `毛投入 ${grossCost.toFixed(0)} 元 · 卖冰机回血 ${soldNonPityRev.toFixed(0)} 元` : `总计开启 ${totalPulls} 抽`;
+
+      el('ledgerKpiRev').textContent = `${totalRevNet.toFixed(0)} 元`;
+      el('ledgerKpiRevSub').textContent = `出货 ${totalDropsCount} 件（税前 ${dropsRevGross.toFixed(0)} 元）${extraCash > 0 ? ` + 额外 ${extraCash.toFixed(0)} 元` : ''}`;
+
+      el('ledgerKpiProfit').textContent = fmtSigned(profit, 0);
+      el('ledgerKpiProfit').className = 'text-xl font-bold tabular-nums ' + (profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]');
+      el('ledgerKpiRoi').textContent = netCost > 0 ? `实测收益率 ${fmtPct(roi)}` : '请输入投入冰机/金额';
+
+      el('ledgerKpiLuck').textContent = luckLabel;
+      el('ledgerKpiLuck').className = 'text-base font-bold leading-snug ' + luckColor;
+      el('ledgerKpiLuckSub').textContent = totalPulls > 0 ? `同抽数理论期望 ${expectedTotalRevNet.toFixed(0)} 元（差额 ${fmtSigned(luckDiff, 0)}）` : '录入抽数后自动比对理论期望';
+
+      // Table footer
+      el('ledgerFootCount').textContent = `${totalDropsCount} 件`;
+      el('ledgerFootExpCount').textContent = `${totalExpCount.toFixed(2)} 件`;
+      el('ledgerFootRev').textContent = `${dropsRevNet.toFixed(0)} 元`;
+
+      // Breakdown Box
+      el('ledgerBreakdownBox').innerHTML = `
+        <div class="flex justify-between py-1 border-b border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)]">冰装/饰品出货总值（税后）</span>
+          <span class="font-medium text-[var(--foreground)]">${dropsRevNet.toFixed(1)} 元</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)]">额外杂物/现金回血</span>
+          <span class="font-medium text-[var(--foreground)]">+${extraCash.toFixed(1)} 元</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-[var(--card-border)]">
+          <span class="text-[var(--muted-foreground)]">实际净投入成本</span>
+          <span class="font-medium text-[var(--foreground)]">-${netCost.toFixed(1)} 元</span>
+        </div>
+        <div class="flex justify-between py-1.5 text-sm font-bold">
+          <span>最终净盈亏</span>
+          <span class="${profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${fmtSigned(profit, 1)} (${netCost > 0 ? fmtPct(roi) : '--'})</span>
+        </div>
+        <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5 text-[var(--muted-foreground)] space-y-1">
+          <div>• 保底进度估算：已开 <strong class="text-[var(--foreground)]">${openedPity}</strong> 个保底冰机 ≈ <strong class="text-[var(--foreground)]">${estPityCycles.toFixed(2)} 轮</strong>保底（${Math.floor(estPityCycles)} 次满保底 + ${((estPityCycles % 1) * 100).toFixed(1)}% 剩余进度）。</div>
+          <div>• 出货率对照：实际出货 <strong class="text-[var(--foreground)]">${totalDropsCount} 件</strong> vs 理论均值 <strong class="text-[var(--foreground)]">${totalExpCount.toFixed(2)} 件</strong>（不含保底自选）。</div>
+        </div>
+      `;
+
+      // Battle Report
+      const report = [
+        `【艾尔之光挫冰实测盈亏战报】`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `• 投入情况：${spendDesc}`,
+        `• 实际开箱：共 ${totalPulls} 抽${ledgerCostMode === 'pack' ? `（保底 ${openedPity} + 不保底 ${openedNonPity}）` : ''}`,
+        `• 净投入成本：${netCost.toFixed(0)} 元`,
+        ``,
+        `出货明细（税率 ${(p.taxRate * 100).toFixed(1)}%）：`,
+        ...(dropLines.length > 0 ? dropLines : ['  （尚未录入出货部件）']),
+        ...(extraCash > 0 ? [`  · 额外杂物/现金回血：+${extraCash.toFixed(0)} 元`] : []),
+        ``,
+        `结算结果：`,
+        `• 总产出（税后）：${totalRevNet.toFixed(0)} 元`,
+        `• 最终净盈亏：${fmtSigned(profit, 0)}（收益率 ${netCost > 0 ? fmtPct(roi) : '--'}）`,
+        `• 欧非鉴定：${luckLabel}${totalPulls > 0 ? `（对比同抽数期望 ${expectedTotalRevNet.toFixed(0)} 元，${fmtSigned(luckDiff, 0)}）` : ''}`
+      ];
+      el('ledgerReportPreview').textContent = report.join('\n');
+
+      // Save live snapshot for bookkeeping
+      const dropsSummary = items
+        .filter((it) => (parseInt(ledgerDrops[it.id], 10) || 0) > 0)
+        .map((it) => `${it.name}×${parseInt(ledgerDrops[it.id], 10)}`)
+        .join('、') || '无出货';
+
+      const currentInputs = {};
+      LEDGER_INPUT_IDS.forEach((id) => { currentInputs[id] = el(id).value; });
+
+      lastLedgerSnapshot = {
+        costMode: ledgerCostMode,
+        inputs: currentInputs,
+        drops: JSON.parse(JSON.stringify(ledgerDrops)),
+        totalPulls,
+        openedPity,
+        netCost,
+        totalRevNet,
+        profit,
+        roi,
+        totalDropsCount,
+        luckLabel,
+        dropsSummary
+      };
+    }
+
+    function formatTimestamp(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderHistoryBook() {
+      const tbody = el('historyTbody');
+      if (!tbody) return;
+
+      let sumPulls = 0;
+      let sumCost = 0;
+      let sumRev = 0;
+      let sumDrops = 0;
+
+      ledgerHistory.forEach((rec) => {
+        sumPulls += Number(rec.totalPulls) || 0;
+        sumCost += Number(rec.netCost) || 0;
+        sumRev += Number(rec.totalRevNet) || 0;
+        sumDrops += Number(rec.totalDropsCount) || 0;
+      });
+
+      const sumProfit = sumRev - sumCost;
+      const sumRoi = sumCost > 0 ? (sumProfit / sumCost) * 100 : 0;
+
+      el('historyCountTag').textContent = `共 ${ledgerHistory.length} 笔记录`;
+      el('histTotalPulls').textContent = `${sumPulls} 抽`;
+      el('histTotalCountSub').textContent = `共 ${ledgerHistory.length} 笔记录`;
+      el('histTotalCost').textContent = `${sumCost.toFixed(0)} 元`;
+      el('histAvgCostSub').textContent = sumPulls > 0 ? `单抽均摊 ${(sumCost / sumPulls).toFixed(2)} 元` : '单抽均摊 --';
+      el('histTotalRev').textContent = `${sumRev.toFixed(0)} 元`;
+      el('histTotalDropsSub').textContent = `累计出货 ${sumDrops} 件`;
+      el('histTotalProfit').textContent = fmtSigned(sumProfit, 0);
+      el('histTotalProfit').className = 'text-lg font-bold ' + (sumProfit > 0 ? 'text-[var(--success)]' : sumProfit < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]');
+      el('histTotalRoi').textContent = sumCost > 0 ? `综合收益率 ${fmtPct(sumRoi)}` : '综合收益率 --';
+
+      tbody.innerHTML = '';
+      if (ledgerHistory.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-[var(--muted-foreground)]">
+              暂无历史记录。在上方填好投入与出货数量后，点击「记入账本」即可累计统计总盈亏。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      ledgerHistory.forEach((rec, idx) => {
+        const profit = Number(rec.profit) || 0;
+        const pColor = profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.02] transition';
+        tr.innerHTML = `
+          <td class="py-2 pr-2 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${formatTimestamp(rec.createdAt)}</td>
+          <td class="py-2 px-2 font-medium text-[var(--foreground)]">${(rec.memo || '未填写备注').replace(/</g, '&lt;')}</td>
+          <td class="py-2 px-2 text-right tabular-nums text-[var(--foreground)]">${rec.totalPulls || 0}</td>
+          <td class="py-2 px-2 text-right tabular-nums text-[var(--foreground)]">${Number(rec.netCost || 0).toFixed(0)} 元</td>
+          <td class="py-2 px-2 text-right tabular-nums text-[var(--foreground)]">${Number(rec.totalRevNet || 0).toFixed(0)} 元</td>
+          <td class="py-2 px-2 text-right tabular-nums font-semibold ${pColor}">${fmtSigned(profit, 0)}</td>
+          <td class="py-2 px-2 text-[var(--muted-foreground)] max-w-[240px] truncate" title="${(rec.dropsSummary || '').replace(/"/g, '&quot;')}">${(rec.dropsSummary || '无').replace(/</g, '&lt;')}</td>
+          <td class="py-2 pl-2 text-right whitespace-nowrap no-print space-x-1">
+            <button type="button" data-hist-load="${idx}" class="hist-load text-[var(--primary)] hover:underline cursor-pointer">回填</button>
+            <button type="button" data-hist-del="${idx}" class="hist-del text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">删除</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.hist-load').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const rec = ledgerHistory[Number(e.target.dataset.histLoad)];
+          if (!rec) return;
+          if (rec.costMode === 'pack' || rec.costMode === 'direct') {
+            ledgerCostMode = rec.costMode;
+            syncLedgerCostMode();
+          }
+          if (rec.inputs) {
+            LEDGER_INPUT_IDS.forEach((id) => {
+              if (rec.inputs[id] !== undefined) el(id).value = rec.inputs[id];
+            });
+          }
+          ledgerDrops = JSON.parse(JSON.stringify(rec.drops || {}));
+          el('ledgerMemo').value = rec.memo || '';
+          renderLedgerDropsTable();
+          recalculateLedger();
+          saveState();
+          showToast('已将该笔记录回填到录入区');
+        });
+      });
+
+      tbody.querySelectorAll('.hist-del').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.histDel);
+          ledgerHistory.splice(idx, 1);
+          renderHistoryBook();
+          saveState();
+          showToast('已删除该条账本记录');
+        });
+      });
+    }
+
+    function addCurrentRecordToHistory(clearAfter) {
+      if (!lastLedgerSnapshot) return;
+      if (lastLedgerSnapshot.totalPulls <= 0 && lastLedgerSnapshot.netCost <= 0 && lastLedgerSnapshot.totalDropsCount <= 0) {
+        showToast('请先输入投入冰机或出货数量后再记账');
+        return;
+      }
+      const memoInput = el('ledgerMemo');
+      const memo = (memoInput.value || '').trim() || `第 ${ledgerHistory.length + 1} 笔搓冰记录`;
+      ledgerHistory.unshift({
+        id: 'rec_' + Date.now(),
+        createdAt: Date.now(),
+        memo,
+        ...lastLedgerSnapshot
+      });
+      if (clearAfter) {
+        LEDGER_INPUT_IDS.forEach((id) => { el(id).value = 0; });
+        ledgerDrops = {};
+        memoInput.value = '';
+        renderLedgerDropsTable();
+        recalculateLedger();
+      } else {
+        memoInput.value = '';
+      }
+      renderHistoryBook();
+      saveState();
+      showToast(clearAfter ? '已记入账本并清零录入区' : '已记入历史账本');
+    }
+
+    function exportHistoryCsv() {
+      if (ledgerHistory.length === 0) {
+        showToast('账本为空，暂无可导出的记录');
+        return;
+      }
+      const headers = ['记录时间', '备注', '总抽数', '净投入(元)', '税后产出(元)', '净盈亏(元)', '收益率(%)', '欧非鉴定', '出货摘要'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = ledgerHistory.map((r) => [
+        formatTimestamp(r.createdAt),
+        r.memo || '',
+        r.totalPulls || 0,
+        Number(r.netCost || 0).toFixed(2),
+        Number(r.totalRevNet || 0).toFixed(2),
+        Number(r.profit || 0).toFixed(2),
+        Number(r.roi || 0).toFixed(1),
+        r.luckLabel || '',
+        r.dropsSummary || ''
+      ].map(esc).join(','));
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `elsword_ib_ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出账本 CSV 文件');
+    }
+
+    // Bind global controls
+    PARAM_IDS.forEach((id) => {
+      el(id).addEventListener('input', recalculate);
+    });
+
+    el('pityTarget').addEventListener('change', (e) => {
+      selectedPityTargetId = e.target.value;
+      recalculate();
+    });
+
+    document.querySelectorAll('.tax-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        el('taxRate').value = btn.dataset.tax;
+        recalculate();
+      });
+    });
+
+    el('btnAddItem').addEventListener('click', () => {
+      items.push({ id: 'custom_' + Date.now(), name: '新部件', prob: 0.50, price: 50, inSet10: false, group: 'right' });
+      renderItemsTable();
+      renderLedgerDropsTable();
+      syncPityTargetSelect();
+      recalculate();
+    });
+
+    el('btnSet10Origin').addEventListener('click', () => {
+      items.forEach((it) => {
+        if (it.id === 'hair') it.inSet10 = true;
+        if (it.id === 'ahair') it.inSet10 = false;
+      });
+      renderItemsTable();
+      recalculate();
+    });
+
+    el('btnSet10Alt').addEventListener('click', () => {
+      items.forEach((it) => {
+        if (it.id === 'hair') it.inSet10 = false;
+        if (it.id === 'ahair') it.inSet10 = true;
+      });
+      renderItemsTable();
+      recalculate();
+    });
+
+    el('btnReset').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      isInitialized = false;
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      selectedPityTargetId = 'wacc';
+      ledgerDrops = {};
+      ledgerHistory = [];
+      ledgerCostMode = 'pack';
+      PARAM_IDS.forEach((id) => {
+        el(id).value = DEFAULT_PARAMS[id];
+      });
+      LEDGER_INPUT_IDS.forEach((id) => {
+        el(id).value = 0;
+      });
+      el('ledgerMemo').value = '';
+      syncLedgerCostMode();
+      renderItemsTable();
+      renderLedgerDropsTable();
+      renderHistoryBook();
+      syncPityTargetSelect();
+      recalculate();
+      isInitialized = true;
+      updateCacheBadge('已初始化（默认数据）');
+      showToast('已清除缓存并初始化为真我假面默认参数');
+    });
+
+    el('btnCopyReport').addEventListener('click', copyReport);
+    el('btnCopyReport2').addEventListener('click', copyReport);
+
+    // Main Tab Switcher
+    document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeMainTab = btn.dataset.mainTab;
+        syncMainTabs();
+        if (activeMainTab === 'ledger') {
+          renderLedgerDropsTable();
+          recalculateLedger();
+        }
+        saveState();
+      });
+    });
+
+    // Ledger Controls
+    document.querySelectorAll('.ledger-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ledgerCostMode = btn.dataset.costMode;
+        syncLedgerCostMode();
+        recalculateLedger();
+        saveState();
+      });
+    });
+
+    LEDGER_INPUT_IDS.forEach((id) => {
+      el(id).addEventListener('input', () => {
+        recalculateLedger();
+        saveState();
+      });
+    });
+
+    el('btnFillSellAllBonus').addEventListener('click', () => {
+      const packs = Math.max(0, parseFloat(el('ledgerPacks').value) || 0);
+      const nonPityPerPack = Math.max(0, parseFloat(el('packNonPityCount').value) || 0);
+      el('ledgerSoldNonPity').value = Math.round(packs * nonPityPerPack);
+      recalculateLedger();
+      saveState();
+    });
+
+    el('btnClearDrops').addEventListener('click', () => {
+      ledgerDrops = {};
+      renderLedgerDropsTable();
+      recalculateLedger();
+      saveState();
+      showToast('已清空出货数量');
+    });
+
+    el('btnSaveRecord').addEventListener('click', () => addCurrentRecordToHistory(false));
+    el('btnSaveAndClear').addEventListener('click', () => addCurrentRecordToHistory(true));
+    el('btnExportCsv').addEventListener('click', exportHistoryCsv);
+    el('btnClearHistory').addEventListener('click', () => {
+      if (ledgerHistory.length === 0) {
+        showToast('账本已经是空的');
+        return;
+      }
+      if (!confirm(`确定要清空全部 ${ledgerHistory.length} 笔历史账本记录吗？此操作不可撤销。`)) return;
+      ledgerHistory = [];
+      renderHistoryBook();
+      saveState();
+      showToast('已清空历史账本');
+    });
+
+    el('btnCopyLedgerReport').addEventListener('click', () => {
+      const text = el('ledgerReportPreview').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('实测战报已复制到剪贴板')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    // Distribution controls
+    function syncDistButtons() {
+      document.querySelectorAll('.dist-scope-btn').forEach((btn) => {
+        const active = btn.dataset.distScope === distScope;
+        btn.className = 'dist-scope-btn et-seg-item' + (active ? ' active' : '');
+      });
+      document.querySelectorAll('.dist-strat-btn').forEach((btn) => {
+        const active = btn.dataset.distStrat === distStrat;
+        btn.className = 'dist-strat-btn et-seg-item' + (active ? ' active' : '');
+      });
+      el('packPityToggleWrap').style.display = distScope === 'pack' ? 'flex' : 'none';
+    }
+
+    document.querySelectorAll('.dist-scope-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        distScope = btn.dataset.distScope;
+        syncDistButtons();
+        recalculate();
+      });
+    });
+
+    document.querySelectorAll('.dist-strat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        distStrat = btn.dataset.distStrat;
+        syncDistButtons();
+        recalculate();
+      });
+    });
+
+    el('chkPackIncludePity').addEventListener('change', recalculate);
+
+    el('btnResim').addEventListener('click', () => {
+      simSeed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      recalculate();
+      showToast('已重新随机采样模拟');
+    });
+
+    // Init
+    loadState();
+    syncMainTabs();
+    syncLedgerCostMode();
+    syncDistButtons();
+    renderItemsTable();
+    renderLedgerDropsTable();
+    renderHistoryBook();
+    syncPityTargetSelect();
+    recalculate();
+    isInitialized = true;
+  </script>
+</body>
+</html>
